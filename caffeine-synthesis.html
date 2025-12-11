@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>סינתזת קפאין - הדגמה אינטראקטיבית</title>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0a0f;
+            --bg-card: #12121a;
+            --bg-accent: #1a1a25;
+            --primary-color: #ffd700;
+            --primary-glow: rgba(255, 215, 0, 0.3);
+            --secondary-color: #4facfe;
+            --secondary-glow: rgba(79, 172, 254, 0.3);
+            --reaction-color: #00d4aa;
+            --reaction-glow: rgba(0, 212, 170, 0.3);
+            --text-primary: #ffffff;
+            --text-secondary: #8892a8;
+            --border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Heebo', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+        }
+
+        .bg-glow {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            filter: blur(150px);
+            opacity: 0.15;
+            z-index: -1;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .bg-glow-1 {
+            top: -200px;
+            right: -200px;
+            background: var(--primary-color);
+        }
+
+        .bg-glow-2 {
+            bottom: -200px;
+            left: -200px;
+            background: var(--reaction-color);
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(30px, -30px); }
+            50% { transform: translate(-20px, 20px); }
+            75% { transform: translate(-30px, -20px); }
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 60px 20px 40px;
+            position: relative;
+        }
+
+        .logo {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            letter-spacing: 4px;
+            margin-bottom: 20px;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 900;
+            letter-spacing: -2px;
+            margin-bottom: 15px;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease 0.2s forwards;
+            background: linear-gradient(135deg, var(--primary-color), var(--reaction-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.7;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease 0.4s forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Card */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), transparent);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .badge {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+            background: var(--bg-accent);
+            color: var(--text-secondary);
+        }
+
+        /* Molecular Structure */
+        .molecule-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            background: var(--bg-accent);
+            border-radius: 16px;
+            margin-bottom: 30px;
+            min-height: 400px;
+        }
+
+        .molecule-svg {
+            width: 100%;
+            max-width: 600px;
+            height: auto;
+        }
+
+        .atom {
+            fill: var(--primary-color);
+            stroke: var(--primary-color);
+            stroke-width: 2;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .atom:hover {
+            fill: var(--reaction-color);
+            transform: scale(1.2);
+        }
+
+        .atom.carbon { fill: #333; stroke: #333; }
+        .atom.nitrogen { fill: #4facfe; stroke: #4facfe; }
+        .atom.oxygen { fill: #ff6b6b; stroke: #ff6b6b; }
+        .atom.hydrogen { fill: #fff; stroke: #fff; }
+
+        .bond {
+            stroke: var(--text-secondary);
+            stroke-width: 2;
+            transition: stroke 0.3s ease;
+        }
+
+        .bond.highlight {
+            stroke: var(--reaction-color);
+            stroke-width: 3;
+            animation: pulse 1s ease infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .atom-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            fill: var(--text-primary);
+            pointer-events: none;
+        }
+
+        /* Reaction Steps */
+        .reaction-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .reaction-step {
+            background: var(--bg-accent);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 25px;
+            opacity: 0.5;
+            transform: translateX(-20px);
+            transition: all 0.5s ease;
+            cursor: pointer;
+        }
+
+        .reaction-step:hover {
+            border-color: var(--primary-color);
+        }
+
+        .reaction-step.active {
+            opacity: 1;
+            transform: translateX(0);
+            border-color: var(--reaction-color);
+            box-shadow: 0 0 30px var(--reaction-glow);
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            background: var(--reaction-color);
+            color: var(--bg-dark);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .step-title {
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .step-description {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        .step-formula {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.9rem;
+            background: var(--bg-dark);
+            padding: 15px;
+            border-radius: 10px;
+            color: var(--reaction-color);
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .arrow {
+            text-align: center;
+            font-size: 2rem;
+            color: var(--reaction-color);
+            margin: 10px 0;
+            opacity: 0.5;
+        }
+
+        .arrow.active {
+            opacity: 1;
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Interactive Controls */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Heebo', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: var(--bg-dark);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 0 30px var(--primary-glow);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--reaction-color);
+            color: var(--bg-dark);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 0 30px var(--reaction-glow);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        /* Properties Grid */
+        .properties-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .property-card {
+            background: var(--bg-accent);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .property-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .property-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .property-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        /* Info Box */
+        .info-box {
+            background: var(--bg-accent);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+
+        .info-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        .info-content {
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-flex;
+            gap: 4px;
+        }
+
+        .loading span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--reaction-color);
+            animation: loadingDot 1.4s infinite;
+        }
+
+        .loading span:nth-child(2) { animation-delay: 0.2s; }
+        .loading span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes loadingDot {
+            0%, 100% { opacity: 0.3; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: var(--bg-accent);
+            border-radius: 10px;
+            height: 8px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--reaction-color), var(--primary-color));
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <header>
+        <div class="logo">CHEMICAL SYNTHESIS VISUALIZATION</div>
+        <h1>סינתזת קפאין</h1>
+        <p class="subtitle">
+            הדגמה אינטראקטיבית של תהליך הסינתזה הכימי של קפאין (C₈H₁₀N₄O₂)
+        </p>
+    </header>
+
+    <div class="container">
+        <!-- Molecular Structure -->
+        <div class="card">
+            <div class="card-title">
+                <span>🔬 מבנה מולקולרי של קפאין</span>
+                <span class="badge">C₈H₁₀N₄O₂</span>
+            </div>
+            <div class="molecule-container">
+                <svg class="molecule-svg" viewBox="0 0 400 300" id="molecule-svg">
+                    <!-- Bonds -->
+                    <line class="bond" x1="200" y1="150" x2="150" y2="100" id="bond1"/>
+                    <line class="bond" x1="200" y1="150" x2="250" y2="100" id="bond2"/>
+                    <line class="bond" x1="200" y1="150" x2="200" y2="200" id="bond3"/>
+                    <line class="bond" x1="150" y1="100" x2="100" y2="100" id="bond4"/>
+                    <line class="bond" x1="250" y1="100" x2="300" y2="100" id="bond5"/>
+                    <line class="bond" x1="100" y1="100" x2="100" y2="50" id="bond6"/>
+                    <line class="bond" x1="300" y1="100" x2="300" y2="50" id="bond7"/>
+                    <line class="bond" x1="200" y1="200" x2="150" y2="250" id="bond8"/>
+                    <line class="bond" x1="200" y1="200" x2="250" y2="250" id="bond9"/>
+                    <line class="bond" x1="150" y1="100" x2="150" y2="50" id="bond10"/>
+                    <line class="bond" x1="250" y1="100" x2="250" y2="50" id="bond11"/>
+                    <line class="bond" x1="100" y1="50" x2="150" y2="50" id="bond12"/>
+                    <line class="bond" x1="250" y1="50" x2="300" y2="50" id="bond13"/>
+                    
+                    <!-- Atoms -->
+                    <circle class="atom carbon" cx="200" cy="150" r="15" data-atom="C1"/>
+                    <circle class="atom nitrogen" cx="150" cy="100" r="15" data-atom="N1"/>
+                    <circle class="atom nitrogen" cx="250" cy="100" r="15" data-atom="N2"/>
+                    <circle class="atom carbon" cx="100" cy="100" r="15" data-atom="C2"/>
+                    <circle class="atom carbon" cx="300" cy="100" r="15" data-atom="C3"/>
+                    <circle class="atom carbon" cx="100" cy="50" r="15" data-atom="C4"/>
+                    <circle class="atom carbon" cx="300" cy="50" r="15" data-atom="C5"/>
+                    <circle class="atom carbon" cx="200" cy="200" r="15" data-atom="C6"/>
+                    <circle class="atom nitrogen" cx="150" cy="250" r="15" data-atom="N3"/>
+                    <circle class="atom nitrogen" cx="250" cy="250" r="15" data-atom="N4"/>
+                    <circle class="atom carbon" cx="150" cy="50" r="15" data-atom="C7"/>
+                    <circle class="atom carbon" cx="250" cy="50" r="15" data-atom="C8"/>
+                    <circle class="atom oxygen" cx="200" cy="50" r="12" data-atom="O1"/>
+                    <circle class="atom oxygen" cx="200" cy="250" r="12" data-atom="O2"/>
+                    
+                    <!-- Labels -->
+                    <text class="atom-label" x="200" y="155" text-anchor="middle">C</text>
+                    <text class="atom-label" x="150" y="105" text-anchor="middle">N</text>
+                    <text class="atom-label" x="250" y="105" text-anchor="middle">N</text>
+                    <text class="atom-label" x="100" y="105" text-anchor="middle">C</text>
+                    <text class="atom-label" x="300" y="105" text-anchor="middle">C</text>
+                    <text class="atom-label" x="100" y="55" text-anchor="middle">C</text>
+                    <text class="atom-label" x="300" y="55" text-anchor="middle">C</text>
+                    <text class="atom-label" x="200" y="205" text-anchor="middle">C</text>
+                    <text class="atom-label" x="150" y="255" text-anchor="middle">N</text>
+                    <text class="atom-label" x="250" y="255" text-anchor="middle">N</text>
+                    <text class="atom-label" x="150" y="55" text-anchor="middle">C</text>
+                    <text class="atom-label" x="250" y="55" text-anchor="middle">C</text>
+                    <text class="atom-label" x="200" y="55" text-anchor="middle">O</text>
+                    <text class="atom-label" x="200" y="255" text-anchor="middle">O</text>
+                </svg>
+            </div>
+            <div class="properties-grid">
+                <div class="property-card">
+                    <div class="property-icon">⚗️</div>
+                    <div class="property-label">נוסחה מולקולרית</div>
+                    <div class="property-value">C₈H₁₀N₄O₂</div>
+                </div>
+                <div class="property-card">
+                    <div class="property-icon">📏</div>
+                    <div class="property-label">משקל מולקולרי</div>
+                    <div class="property-value">194.19 g/mol</div>
+                </div>
+                <div class="property-card">
+                    <div class="property-icon">🌡️</div>
+                    <div class="property-label">נקודת התכה</div>
+                    <div class="property-value">238°C</div>
+                </div>
+                <div class="property-card">
+                    <div class="property-icon">💧</div>
+                    <div class="property-label">מסיסות</div>
+                    <div class="property-value">2.17 g/100ml</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Synthesis Process -->
+        <div class="card">
+            <div class="card-title">
+                <span>⚗️ תהליך הסינתזה</span>
+                <span class="badge">TRAUBE SYNTHESIS</span>
+            </div>
+            
+            <div class="controls">
+                <button class="btn btn-primary" onclick="startSynthesis()">
+                    <span>▶</span> התחל סינתזה
+                </button>
+                <button class="btn btn-secondary" onclick="resetSynthesis()">
+                    <span>↻</span> איפוס
+                </button>
+                <button class="btn btn-outline" onclick="showStep(1)">
+                    שלב 1
+                </button>
+                <button class="btn btn-outline" onclick="showStep(2)">
+                    שלב 2
+                </button>
+                <button class="btn btn-outline" onclick="showStep(3)">
+                    שלב 3
+                </button>
+                <button class="btn btn-outline" onclick="showStep(4)">
+                    שלב 4
+                </button>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+
+            <div class="reaction-steps" id="reaction-steps">
+                <div class="reaction-step" data-step="1" onclick="showStep(1)">
+                    <div class="step-header">
+                        <div class="step-number">1</div>
+                        <div class="step-title">תחילת התהליך - חומרי המוצא</div>
+                    </div>
+                    <div class="step-description">
+                        התהליך מתחיל עם חומרי המוצא: קסנתין (Xanthine) או תיאוברומין (Theobromine).
+                        חומרים אלה הם בסיסים פורינים הנמצאים בטבע.
+                    </div>
+                    <div class="step-formula">
+                        Xanthine + CH₃I → 7-Methylxanthine
+                    </div>
+                </div>
+
+                <div class="arrow">↓</div>
+
+                <div class="reaction-step" data-step="2" onclick="showStep(2)">
+                    <div class="step-header">
+                        <div class="step-number">2</div>
+                        <div class="step-title">מתילציה ראשונה</div>
+                    </div>
+                    <div class="step-description">
+                        שלב המתילציה הראשון - הוספת קבוצת מתיל (CH₃) למיקום N-7 של הקסנתין.
+                        זה נעשה באמצעות מתיל יודיד (CH₃I) בתנאים בסיסיים.
+                    </div>
+                    <div class="step-formula">
+                        7-Methylxanthine + CH₃I → 1,7-Dimethylxanthine
+                    </div>
+                </div>
+
+                <div class="arrow">↓</div>
+
+                <div class="reaction-step" data-step="3" onclick="showStep(3)">
+                    <div class="step-header">
+                        <div class="step-number">3</div>
+                        <div class="step-title">מתילציה שנייה</div>
+                    </div>
+                    <div class="step-description">
+                        שלב המתילציה השני - הוספת קבוצת מתיל נוספת למיקום N-1.
+                        בשלב זה נוצר 1,3,7-Trimethylxanthine שהוא למעשה הקפאין.
+                    </div>
+                    <div class="step-formula">
+                        1,7-Dimethylxanthine + CH₃I → Caffeine (1,3,7-Trimethylxanthine)
+                    </div>
+                </div>
+
+                <div class="arrow">↓</div>
+
+                <div class="reaction-step" data-step="4" onclick="showStep(4)">
+                    <div class="step-header">
+                        <div class="step-number">4</div>
+                        <div class="step-title">טיהור וזיקוק</div>
+                    </div>
+                    <div class="step-description">
+                        שלב הטיהור הסופי - הקפאין הגולמי עובר תהליכי זיקוק, סינון וגבישון
+                        כדי להשיג קפאין טהור בצורת גבישים לבנים.
+                    </div>
+                    <div class="step-formula">
+                        Caffeine (crude) → Caffeine (pure crystals) ✓
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Info -->
+        <div class="card">
+            <div class="card-title">
+                <span>📚 מידע נוסף</span>
+            </div>
+            <div class="info-box">
+                <div class="info-title">שיטת Traube</div>
+                <div class="info-content">
+                    שיטת Traube היא אחת השיטות הנפוצות ביותר לסינתזה של קפאין במעבדה.
+                    השיטה מבוססת על מתילציה של קסנתין או תיאוברומין. התהליך כולל מספר שלבים
+                    של מתילציה סלקטיבית תוך שימוש במתיל יודיד ובסיס חזק.
+                </div>
+            </div>
+            <div class="info-box" style="margin-top: 20px;">
+                <div class="info-title">שימושים</div>
+                <div class="info-content">
+                    קפאין משמש בעיקר כתוסף מזון ומשקה. הוא נמצא בקפה, תה, שוקולד ומשקאות אנרגיה.
+                    קפאין הוא חומר פסיכואקטיבי שמעורר את מערכת העצבים המרכזית ומסייע בהתגברות על עייפות.
+                </div>
+            </div>
+            <div class="info-box" style="margin-top: 20px;">
+                <div class="info-title">מבנה כימי</div>
+                <div class="info-content">
+                    קפאין הוא אלקלואיד פורין המכיל טבעת פורין עם שתי קבוצות קרבוניל (C=O).
+                    המבנה כולל 8 אטומי פחמן, 10 אטומי מימן, 4 אטומי חנקן ו-2 אטומי חמצן.
+                    שלוש קבוצות המתיל (CH₃) נמצאות במיקומים N-1, N-3 ו-N-7.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>נבנה עם ❤️ להדגמה אינטראקטיבית של סינתזה כימית</p>
+    </footer>
+
+    <script>
+        let currentStep = 0;
+        const totalSteps = 4;
+
+        // Start synthesis animation
+        async function startSynthesis() {
+            resetSynthesis();
+            
+            for (let i = 1; i <= totalSteps; i++) {
+                await sleep(1000);
+                showStep(i);
+                updateProgress((i / totalSteps) * 100);
+                
+                // Animate bonds in molecule
+                if (i <= 3) {
+                    animateBonds(i);
+                }
+            }
+        }
+
+        // Show specific step
+        function showStep(stepNum) {
+            // Remove active class from all steps
+            document.querySelectorAll('.reaction-step').forEach(step => {
+                step.classList.remove('active');
+            });
+            
+            // Add active class to current step
+            const step = document.querySelector(`[data-step="${stepNum}"]`);
+            if (step) {
+                step.classList.add('active');
+                currentStep = stepNum;
+            }
+            
+            // Update arrows
+            document.querySelectorAll('.arrow').forEach((arrow, index) => {
+                if (index < stepNum - 1) {
+                    arrow.classList.add('active');
+                } else {
+                    arrow.classList.remove('active');
+                }
+            });
+        }
+
+        // Reset synthesis
+        function resetSynthesis() {
+            currentStep = 0;
+            document.querySelectorAll('.reaction-step').forEach(step => {
+                step.classList.remove('active');
+            });
+            document.querySelectorAll('.arrow').forEach(arrow => {
+                arrow.classList.remove('active');
+            });
+            document.querySelectorAll('.bond').forEach(bond => {
+                bond.classList.remove('highlight');
+            });
+            updateProgress(0);
+        }
+
+        // Update progress bar
+        function updateProgress(percent) {
+            const progressBar = document.getElementById('progress-bar');
+            progressBar.style.width = percent + '%';
+        }
+
+        // Animate bonds
+        function animateBonds(step) {
+            const bonds = document.querySelectorAll('.bond');
+            bonds.forEach(bond => bond.classList.remove('highlight'));
+            
+            // Highlight different bonds for different steps
+            if (step === 1) {
+                document.getElementById('bond1')?.classList.add('highlight');
+                document.getElementById('bond2')?.classList.add('highlight');
+            } else if (step === 2) {
+                document.getElementById('bond3')?.classList.add('highlight');
+                document.getElementById('bond4')?.classList.add('highlight');
+            } else if (step === 3) {
+                document.getElementById('bond5')?.classList.add('highlight');
+                document.getElementById('bond6')?.classList.add('highlight');
+            }
+        }
+
+        // Atom hover effects
+        document.querySelectorAll('.atom').forEach(atom => {
+            atom.addEventListener('mouseenter', function() {
+                const atomType = this.classList.contains('carbon') ? 'פחמן' :
+                               this.classList.contains('nitrogen') ? 'חנקן' :
+                               this.classList.contains('oxygen') ? 'חמצן' : 'מימן';
+                this.setAttribute('title', `אטום ${atomType}`);
+            });
+        });
+
+        // Utility function
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Add click handlers to steps
+            document.querySelectorAll('.reaction-step').forEach((step, index) => {
+                step.addEventListener('click', () => {
+                    showStep(index + 1);
+                    updateProgress(((index + 1) / totalSteps) * 100);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
